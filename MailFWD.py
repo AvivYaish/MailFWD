@@ -1,6 +1,6 @@
 """Forward unread Inbox messages and new messages sent from --from to each --to address.
 Sent mail includes messages from aliases mapped to --from in MailDAT.json.
-Sent messages keep their Subject, To and Cc. Destinations already in To, Cc or Bcc are skipped.
+Sent messages keep their Subject, To and Cc, and destinations already in To, Cc or Bcc are skipped.
 Saves sent forwards in MailFWD or in a folder set via: --folder NAME
 To select read messages sent after some time, use unnamed last argument: YYYYMMDDHHMM
 Configure Google OAuth or password-based IMAP/SMTP accounts under "accounts" in MailDAT.json.
