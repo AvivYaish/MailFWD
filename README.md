@@ -2,7 +2,7 @@
 
 ## MailFWD
 
-Forward unread mail and recently sent emails while retaining original reply-to and cc address.
+Forward unread mail and recently sent emails while retaining original subject, content, and all reply-to and cc addresses.
 
 Usage: `python MailFWD.py --from from@example.com --to to@example.com`
 
