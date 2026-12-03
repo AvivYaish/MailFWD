@@ -1,0 +1,53 @@
+{
+  "accounts": {
+    "relay@example.com": {
+      "provider": "password",
+      "imap_host": "imap.example.com",
+      "smtp_host": "smtp.example.com",
+      "request_address": "relay+MailSND@example.com"
+    },
+    "you@example.com": {
+      "provider": "google",
+      "client_file": "google-client.json"
+    }
+  },
+  "authorities": {
+    "from@example.com": "https://login.microsoftonline.com/common"
+  },
+  "_more_examples": {
+    "_usage": "More examples are given here (this is not part of the actual config). Note that MailFWD supports Microsoft aliases configured in the `account: alias` format, like the below `aliases` field.",
+    "accounts": {
+      "work@example.org": {
+        "provider": "microsoft"
+      },
+      "notices@example.org": {
+        "provider": "microsoft",
+        "user": "work@example.org"
+      },
+      "calendar@example.org": {
+        "provider": "google",
+        "user": "organizer@example.org",
+        "client_file": "organizer-google-client.json"
+      },
+      "archive@example.net": {
+        "provider": "password",
+        "user": "mailbox-login",
+        "imap_host": "imap.example.net",
+        "imap_tls": "starttls",
+        "imap_port": 143,
+        "smtp_host": "smtp.example.net",
+        "smtp_tls": "ssl",
+        "smtp_port": 465
+      }
+    },
+    "aliases": {
+      "billing@example.org": "work@example.org"
+    },
+    "authorities": {
+      "work@example.org": "https://login.microsoftonline.com/organizations",
+      "personal@example.net": "https://login.microsoftonline.com/consumers",
+      "research@example.org": "https://login.microsoftonline.com/00000000-0000-0000-0000-000000000000",
+      "staff@example.net": "https://login.microsoftonline.com/example.net"
+    }
+  }
+}
