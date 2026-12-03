@@ -6,7 +6,7 @@ Forward unread mail and recently sent emails while retaining original subject, c
 
 Usage: `python MailFWD.py --from from@example.com --to to@example.com`
 
-- Compatible with a variety of services, including any Outlook account that supports Thunderbird, *even if forwarding is disabled at the organization level!*
+- Compatible with a variety of services, including any Outlook account that supports Thunderbird, ***even if forwarding is disabled at the organization level!***
 - Can also optionally pass a starting time to forward all messages received later, even if already read.
 - Only requires logging-in to the `from` account, and supports securely storing that account's password locally.
 - Set the account's `provider` in `MailDAT.json` to `google`, `microsoft`, or `password` for custom IMAP/SMTP servers.
