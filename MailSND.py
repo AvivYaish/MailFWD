@@ -204,14 +204,14 @@ def _next_nonce(source, folder, provider):
   _, mime = authenticate(raw, saved := base.parse_message(raw), None, None, provider=provider)
   return compose(mime, str(saved["To"]), None)[2] + 1
 
-def run(settings, allowed, secret, folder="MailSND", verbose=False):
+def run(settings, allowed, secret, folder="MailSND", verbose=False, *, logs=None):
   account, relay_address, provider = (settings[key] for key in ("account", "request_address", "provider"))
   with base.imap_session(settings, secret) as source:
     reject(folder.casefold() == "inbox" or not source.has_capability("MOVE"), "Require MOVE and a folder outside Inbox.")
     first_nonce = nonce = _next_nonce(source, folder, provider)
     reject(b"\\Answered" not in source.select_folder("INBOX").get(b"PERMANENTFLAGS", ()), "Inbox must preserve Answered flags.")
     if not (uids := sorted(source.search(["UNSEEN", "UNDELETED", "HEADER", "To", relay_address]))):
-      return 0
+      return 0, nonce
     with base.smtp_session(settings, secret) as smtp:
       relay_key = base._address_key(relay_address, provider != "password")
       for uid in uids:
@@ -241,8 +241,11 @@ def run(settings, allowed, secret, folder="MailSND", verbose=False):
         except OSError as error:
           raise RuntimeError(f"Request {message_id} failed or delivery is uncertain. Check receipt before resubmitting.") from error
         reject(refused, f"Request {message_id}: recipients refused: {', '.join(refused)}. No automatic retry.", RuntimeError)
-        if verbose: print(f"Sent {message_id}: {message['Subject']!r}", flush=True)
-  return nonce - first_nonce
+        if verbose:
+          line = f"Sent {message_id}: {message['Subject']!r}"
+          if logs is None: print(line, flush=True)
+          else: logs.append(line)
+  return nonce - first_nonce, nonce
 
 def main():
   parser = argparse.ArgumentParser(description=__doc__)
@@ -258,13 +261,22 @@ def main():
   with base._sync_lock():
     reject(not isinstance(state := base.read_config(args.config), dict), "Config accounts must be an object.")
     accounts = {(settings := base.configured_account(value, state))["account"]: settings for value in args.relay}
-    count = 0
-    for account, settings in accounts.items():
-      try:
-        secret = base.account_credentials(settings, state, args.login, args.config.resolve())
-      except Exception:
-        raise RuntimeError(f"Sign-in or secure storage failed for {account}. Check config and use --login.") from None
-      count += run(settings, allowed, secret, args.folder, args.verbose)
-    print(count, flush=True)
+    count, next_nonces, logs = 0, {}, []
+    try:
+      for account, settings in accounts.items():
+        try:
+          secret = base.account_credentials(settings, state, args.login, args.config.resolve())
+        except Exception:
+          raise RuntimeError(f"Sign-in or secure storage failed for {account}. Check config and use --login.") from None
+        sent, next_nonces[account] = run(settings, allowed, secret, args.folder, args.verbose, logs=logs)
+        count += sent
+    except BaseException:
+      for line in logs:
+        print(line, flush=True)
+      raise
+    if args.verbose:
+      print(json.dumps({"count": count, "next_nonces": next_nonces, "logs": logs}), flush=True)
+    else:
+      print(count, flush=True)
 
 if __name__ == "__main__": base.run_cli(main)

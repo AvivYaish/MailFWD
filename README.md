@@ -37,6 +37,16 @@ Usage:
   > Cc: alpha@example.com, beta@example.com  
   > Subject: Friday meeting  
   > Can't wait for our meeting!
+- If useful, here's an espanso match to automate writing the first line with the latest nonce:
+  ```yaml
+    - trigger: ":SND"
+      replace: "{{output}}\n\n"
+      vars:
+        - name: output
+          type: script
+          params:
+            args: [python, -c,'import json, subprocess, sys; print("\n".join(json.dumps([nonce, "", "", email]) for email, nonce in json.loads(subprocess.check_output([sys.executable, *sys.argv[1:]]))["next_nonces"].items()))', 'MailSND.py', --verbose, --relay, relay@example.com, --from, sender@example.com]
+  ```
 
 ## MailICS
 
