@@ -1,4 +1,5 @@
-"""Relay [nonce, To, Cc, Bcc] JSON requests through IMAP/SMTP accounts in MailDAT.json. Create a MailSND folder in the relay mailbox and keep MailFWD.py beside this script."""
+"""Relay [nonce, To, Cc, Bcc] JSON requests through IMAP/SMTP accounts in MailDAT.json.
+Create a MailSND folder in the relay mailbox and keep MailFWD.py beside this script."""
 import argparse, codecs, copy, functools, itertools, json, pathlib, re, sys
 from email import message as mail, policy
 from email.utils import formatdate, make_msgid
