@@ -8,8 +8,8 @@ Usage: `python MailFWD.py --from from@example.com --to to@example.com`
 
 - Compatible with a variety of services, including any Outlook account that supports Thunderbird, ***even if forwarding is disabled at the organization level!***
 - Can also optionally pass a starting time to forward all messages received later, even if already read.
-- Only requires logging-in to the `from` account, and supports securely storing that account's password locally.
-- Set the account's `provider` in `MailDAT.json` to `google`, `microsoft`, or `password` for custom IMAP/SMTP servers.
+- Only requires logging-in to the `from` account, and supports securely storing the password locally.
+- Set `provider` in `MailDAT.json` to `google`, `microsoft`, or `password` for custom IMAP/SMTP servers.
 - Password and Google sign-in require `keyring`, and Google's OAuth also requires `google-auth-oauthlib`.
 - Custom IMAP servers need UIDPLUS for archive cleanup.
 - Use `--sent NAME` if MailFWD cannot find the Sent folder.
