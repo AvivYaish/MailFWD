@@ -135,8 +135,10 @@ def render(mail, identities=(), mirror=None):
   return calendar.to_ical()
 
 def run(args):
-  output, config = args.output.resolve(), (args.config or base.STATE).resolve()
-  if not args.output.is_absolute() and output.parent == pathlib.Path(__file__).resolve().parent: output = base.ROOT / output.name
+  output = base.ROOT / args.output if args.output.parent == pathlib.Path('.') else args.output.resolve()
+  if not args.output.is_absolute() and output.parent == pathlib.Path(__file__).resolve().parent:
+    output = base.ROOT / output.name
+  config = (args.config or base.STATE).resolve()
   base._reject_if(output.suffix.lower() != '.ics', 'Use an .ics output path.')
   print(f'Checking Inbox and Sent for {args.account}...', flush=True)
   with base._sync_lock():
@@ -166,7 +168,7 @@ def run(args):
     if changed := previous != data: base.write_atomic(output, data)
     print(f'{"Updated" if changed else "Up to date"}: {output}')
 
-if __name__ == '__main__':
+def main(argv=None):
   parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
   parser.add_argument('--from', dest='account', required=True, type=base.valid_address)
   parser.add_argument('--config', type=pathlib.Path)
@@ -174,5 +176,9 @@ if __name__ == '__main__':
   parser.add_argument('--sent')
   parser.add_argument('--identity', action='append', default=[])  # Additional address for attendee cancellations.
   parser.add_argument('--cafile')
-  parser.add_argument('--output', type=pathlib.Path, default=pathlib.Path('calendar.ics'), help=f'Calendar file. Relative outputs beside the scripts go in {base.ROOT}.')
-  run(parser.parse_args())
+  parser.add_argument('--output', type=pathlib.Path, default=base.ROOT / 'MailICS.ics', help=f'Bare filenames and relative paths resolving beside this script go in {base.ROOT}, while the default is %(default)s.')
+  run(parser.parse_args(argv))
+
+
+if __name__ == '__main__':
+  main()

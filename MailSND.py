@@ -247,7 +247,7 @@ def run(settings, allowed, secret, folder="MailSND", verbose=False, *, logs=None
           else: logs.append(line)
   return nonce - first_nonce, nonce
 
-def main():
+def main(argv=None):
   parser = argparse.ArgumentParser(description=__doc__)
   parser.add_argument("--relay", nargs="+", required=True, type=base.valid_address, metavar="ADDRESS")
   parser.add_argument("--from", dest="allowed", nargs="+", required=True, type=base.valid_address, metavar="ADDRESS", help="authorized request sender addresses")
@@ -255,7 +255,7 @@ def main():
   parser.add_argument("--config", type=pathlib.Path, default=base.STATE)
   parser.add_argument("--folder", default="MailSND", help="existing verified-request/nonce folder (default: MailSND)")
   parser.add_argument("--verbose", action="store_true")
-  allowed = set(map(base._address_key, (args := parser.parse_args()).allowed))
+  allowed = set(map(base._address_key, (args := parser.parse_args(argv)).allowed))
   if any(not re.match(r"[^+@]{1,56}@", account) for account in args.relay):
     parser.error("--relay must be untagged, with at most 56 characters before @")
   with base._sync_lock():

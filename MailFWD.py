@@ -408,7 +408,7 @@ def _forward_mail(account, recipients, token, after, verbose, folder, settings, 
       _save_state(state, STATE)
   return count
 
-def main():
+def main(argv=None):
   parser = argparse.ArgumentParser(description=__doc__)
   parser.add_argument("--from", dest="account", required=True, type=valid_address, metavar="ADDRESS")
   parser.add_argument("--to", nargs="+", required=True, metavar="ADDRESS")
@@ -416,7 +416,7 @@ def main():
   parser.add_argument("--sent", metavar="NAME", help="Sent folder if automatic discovery fails")
   parser.add_argument("--folder", metavar="NAME")
   parser.add_argument("--verbose", action="store_true")
-  args = parser.parse_args()
+  args = parser.parse_args(argv)
   after = args.to.pop() if "@" not in args.to[-1] else None
   if after is not None:
     after = datetime.strptime(after if re.fullmatch(r"[0-9]{12}", after) else "", "%Y%m%d%H%M").astimezone()
